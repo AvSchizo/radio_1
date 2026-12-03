@@ -1,0 +1,6 @@
+.venv
+test.py
+preferences.py
+__pycache__
+build
+dist
