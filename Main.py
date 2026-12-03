@@ -1,5 +1,7 @@
 import pygame
 pygame.init()
+ca = pygame.mixer.Sound("stations/77_9.mp3")
+ca.play()
 
 from math import sin, cos, pi
 
@@ -29,7 +31,7 @@ class wheel_leftClass():
 
 		surf = pygame.Surface((self.radius * 2, self.radius * 2), pygame.SRCALPHA)
 		pygame.draw.circle(surf, (255, 255, 180), (self.radius, self.radius), self.radius)
-		pygame.draw.line(surf, "Black", [self.radius]*2, [self.radius+cos(self.rotation)*self.radius, self.radius-sin(self.rotation)*self.radius], 50)
+		pygame.draw.line(surf, "Black", [self.radius+cos(self.rotation)*self.radius/3, self.radius-sin(self.rotation)*self.radius/3], [self.radius+cos(self.rotation)*self.radius, self.radius-sin(self.rotation)*self.radius], 50)
 
 		scrn.blit(surf, surf.get_rect(center=[ss[0]+self.pos[0], ss[1]-self.pos[1]]))
 
@@ -42,7 +44,8 @@ class wheel_rightClass():
 	def __init__(self):
 
 		self.rotation = pi/2
-		self.frequency = 10
+		self.frequency = 50
+		self.maxFrequency = 100
 		self.radius = 300
 		self.pos = [ss[0]-750, -ss[1]+750]
 
@@ -52,7 +55,7 @@ class wheel_rightClass():
 
 		surf = pygame.Surface((self.radius * 2, self.radius * 2), pygame.SRCALPHA)
 		pygame.draw.circle(surf, (255, 255, 180), (self.radius, self.radius), self.radius)
-		pygame.draw.line(surf, "Black", [self.radius]*2, [self.radius+cos(self.rotation)*self.radius, self.radius-sin(self.rotation)*self.radius], 50)
+		pygame.draw.line(surf, "Black", [self.radius+cos(self.rotation)*self.radius/3, self.radius-sin(self.rotation)*self.radius/3], [self.radius+cos(self.rotation)*self.radius, self.radius-sin(self.rotation)*self.radius], 50)
 
 		scrn.blit(surf, surf.get_rect(center=[ss[0]+self.pos[0], ss[1]-self.pos[1]]))
 
@@ -72,7 +75,7 @@ view_back.fill("#ffffef")
 
 
 
-font = pygame.font.Font(None, 350)
+font = pygame.font.Font("fonts/IBMPlexMono-Regular.ttf", 350)
 
 
 
@@ -103,8 +106,8 @@ while True:
 	
 
 
-	fastWheel_left = 1 + keyspressed[pygame.K_LSHIFT]*9
-	fastWheel_right = 1 + keyspressed[pygame.K_LCTRL]*2
+	fastWheel_left = 1 + keyspressed[pygame.K_LSHIFT]*10
+	fastWheel_right = 1 + keyspressed[pygame.K_LCTRL]*3
 
 
 	# left wheel
@@ -133,42 +136,57 @@ while True:
 
 
 	# left wheel
+	if (shizpressed["left"] == 1 or shizpressed["left"]%1 == 0 and shizpressed["left"] > 10):
+		if wheel_left.frequency >= .1*fastWheel_left:
+			wheel_left.frequency -= .1*fastWheel_left
+		elif wheel_left.frequency > 0:
+			wheel_left.frequency = 0
 
-	if (shizpressed["left"] == 1 or shizpressed["left"]%2 == 0 and shizpressed["left"] > 10) and wheel_left.frequency >= .1*fastWheel_left:
-		wheel_left.frequency -= .1*fastWheel_left
-
-	if shizpressed["right"] == 1 or shizpressed["right"]%2 == 0 and shizpressed["right"] > 10:
-		wheel_left.frequency += .1*fastWheel_left
+	if shizpressed["right"] == 1 or shizpressed["right"]%1 == 0 and shizpressed["right"] > 10:
+		if 300 - wheel_left.frequency >= .1*fastWheel_left:
+			wheel_left.frequency += .1*fastWheel_left
+		elif wheel_left.frequency > 0:
+			wheel_left.frequency += 300 - wheel_left.frequency
 	# left wheel
 
 	# right wheel
 	if shizpressed["up"] == 1 or shizpressed["up"]%2 == 0 and shizpressed["up"] > 10:
-		wheel_right.frequency += .1*fastWheel_right
+		if wheel_right.maxFrequency - wheel_right.frequency >= 1*fastWheel_right:
+			wheel_right.frequency += 1*fastWheel_right
+		elif wheel_right.maxFrequency - wheel_right.frequency > 0:
+			wheel_right.frequency += wheel_right.maxFrequency - wheel_right.frequency
 
 	if shizpressed["down"] == 1 or shizpressed["down"]%2 == 0 and shizpressed["down"] > 10:
-		wheel_right.frequency -= .1*fastWheel_right
+		if wheel_right.frequency >= 1*fastWheel_right:
+			wheel_right.frequency -= 1*fastWheel_right
+		elif wheel_right.frequency > 0:
+			wheel_right.frequency = 0
 	# right wheel
 
 
 
 	wheel_left.rotation = -wheel_left.frequency + pi/2
-	wheel_right.rotation = pi/2 + (-2)*(wheel_right.frequency - 10)
+	wheel_right.rotation = 4*pi/3 - wheel_right.frequency*pi/wheel_right.maxFrequency*10/6
 
 
 
 
 
-	screen.fill("blue")
+	screen.fill((0, 0, 255))
 
 
 
 	wheel_left.draw(screen)
+
 	wheel_right.draw(screen)
 
 
 	screen.blit(view_back, view_back.get_rect(center=[ss[0], ss[1]-500]))
 
-	frequencyText = font.render(str(round(wheel_right.frequency, 1)), True, "black")
+	frequencyText = round(wheel_left.frequency, 1)
+	if frequencyText == 0:
+		frequencyText = "0.0"
+	frequencyText = font.render(str(frequencyText), True, "black")
 	screen.blit(frequencyText, frequencyText.get_rect(center=[ss[0], ss[1]-500]))
 
 
